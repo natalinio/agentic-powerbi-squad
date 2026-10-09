@@ -17,14 +17,24 @@ const SOURCES = [
   { src: '.github/copilot-instructions.md', dest: 'copilot-instructions.md' }
 ];
 
+function shouldSkip(name) {
+  return name === '__pycache__' || name.endsWith('.pyc');
+}
+
 function copyRecursive(src, dest) {
   const stat = fs.statSync(src);
   if (stat.isDirectory()) {
     fs.mkdirSync(dest, { recursive: true });
     for (const entry of fs.readdirSync(src)) {
+      if (shouldSkip(entry)) {
+        continue;
+      }
       copyRecursive(path.join(src, entry), path.join(dest, entry));
     }
   } else {
+    if (shouldSkip(path.basename(src))) {
+      return;
+    }
     fs.mkdirSync(path.dirname(dest), { recursive: true });
     fs.copyFileSync(src, dest);
   }
