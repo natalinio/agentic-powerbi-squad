@@ -31,7 +31,7 @@ sandbox/
 # Project folders (user-created Power BI projects)
 # Add explicit folder names below when you want to keep them local only.
 # Keep [ProjectName]/ tracked as it's the template.
-# SalesOverview/
+OntologySupplyRisk/
 # SalesAnalyticsPerformance/
 # FinanceReport/
 # CustomerAnalytics/
@@ -53,3 +53,6 @@ sandbox/
 # Local backups
 *.bak
 *.backup
+
+# Claude Code personal settings (never commit)
+.claude/settings.local.json

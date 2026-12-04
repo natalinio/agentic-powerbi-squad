@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "powerbi-modeling-mcp": {
+      "command": "cmd",
+      "args": ["/c", "npx", "-y","@microsoft/powerbi-modeling-mcp@latest", "--start"],
+      "env": {}
+    },
+    "microsoftdocs": {
+      "type": "http",
+      "url": "https://learn.microsoft.com/api/mcp"
+    }
+  }
+}

@@ -10,8 +10,8 @@ It is designed for Step 10 so that bulk file scanning happens locally on disk,
 avoiding unnecessary chat-context growth in long 00-10 workflows.
 
 Usage:
-    python .github/scripts/validate_pbir_report.py <ProjectName>
-    python .github/scripts/validate_pbir_report.py <ProjectName> --verbose
+    python .github/skills/report-quality-validation/scripts/validate_pbir_report.py <ProjectName>
+    python .github/skills/report-quality-validation/scripts/validate_pbir_report.py <ProjectName> --verbose
 """
 
 from __future__ import annotations

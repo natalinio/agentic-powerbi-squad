@@ -1,6 +1,6 @@
 # Agentic Power BI Squad
 
-> **Build complete Power BI projects — semantic models (TMDL) and reports (PBIR) — from functional specifications using a multi-agent system powered by GitHub Copilot.**
+> **Build complete Power BI projects — semantic models (TMDL) and reports (PBIR) — from functional specifications using a multi-agent system for GitHub Copilot and Claude Code.**
 
 [![Power BI](https://img.shields.io/badge/Power%20BI-PBIP%20Format-yellow)](https://powerbi.microsoft.com)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10+-blue)](https://www.python.org/)
@@ -9,7 +9,7 @@
 
 ## What Is This?
 
-**Agentic Power BI Squad** is a **multi-agent system** for Power BI development that runs inside VS Code with GitHub Copilot. Instead of a single monolithic agent, it uses a team of **6 domain-specific agents** coordinated by an orchestrator, each backed by **16 modular skills** containing procedural knowledge, reference materials, and examples.
+**Agentic Power BI Squad** is a **multi-agent system** for Power BI development that runs in **GitHub Copilot** (VS Code) and in **Claude Code** (CLI, VS Code extension, desktop app). Both clients use the same agents and skills: `.github/` is the canonical source, and `.claude/` is a generated mirror (see [Using with Claude Code](#using-with-claude-code)). Instead of a single monolithic agent, it uses a team of **6 domain-specific agents** coordinated by an orchestrator, each backed by **16 modular skills** containing procedural knowledge, reference materials, and examples.
 
 ![Agent squad Power BI Architecture](.github/docs/architecture.png)
 
@@ -35,6 +35,11 @@ The squad supports **two operating modes**:
 |---|---|---|
 | **Workflow Mode** | The `delivery-lead` orchestrator coordinates all 6 agents through a structured 7-phase workflow with approval gates at each phase | Building a complete project from a specification end-to-end |
 | **Standalone Mode** | Invoke any agent directly (e.g., `@pbi-semantic-model`, `@pbi-report`, `@pbi-qa`) for a specific task | Adding a measure, creating a visual, running tests, or any targeted change |
+
+| Mode | GitHub Copilot | Claude Code |
+|---|---|---|
+| Workflow | `@delivery-lead <spec>` | `/build-pbi-project <spec>` |
+| Standalone | `@pbi-report <task>` | `@agent-pbi-report <task>` or `claude --agent pbi-report` |
 
 Both modes share the same agents, skills, and project structure — the difference is whether you want full orchestration or direct control.
 
@@ -73,9 +78,9 @@ npx pbi-agent-squad update --all
 npx pbi-agent-squad uninstall skill:dax-development
 ```
 
-The CLI copies components into your workspace's `.github/` folder. GitHub Copilot automatically discovers the installed agents and skills.
+By default the CLI copies components into your workspace's `.github/` folder, where GitHub Copilot discovers them. Add `--target claude` to install for Claude Code instead, or `--target both` for both clients (see [Using with Claude Code](#using-with-claude-code)).
 
-A lock file (`.github/.pbi-agent-squad.lock.json`) tracks installed components. User-modified files are never overwritten unless you pass `--force`.
+A lock file per target (`.github/.pbi-agent-squad.lock.json`, `.claude/.pbi-agent-squad.lock.json`) tracks installed components. User-modified files are never overwritten unless you pass `--force`. An existing `CLAUDE.md`, `.mcp.json`, or `.claude/settings.json` that the CLI did not install is kept as-is.
 
 #### Option 2: Fork (for contributors)
 
@@ -83,6 +88,46 @@ A lock file (`.github/.pbi-agent-squad.lock.json`) tracks installed components. 
 - Submit changes back through **pull requests**
 - Do **not** use external setup tools or generated scaffolds to overwrite the repository-native `.github/agents`, `.github/skills`, `.github/prompts`, or instruction files
 - Review [LICENSE](LICENSE), [CONTRIBUTING.md](CONTRIBUTING.md), and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) before reusing adapted material outside your fork
+
+---
+
+## Using with Claude Code
+
+The same squad runs in [Claude Code](https://code.claude.com). `.github/` stays the single source of truth. `node cli/scripts/build-claude.js` generates the Claude Code mirror, and the mirror is committed:
+
+| Generated | From | Notes |
+|---|---|---|
+| `.claude/agents/<name>.md` | `.github/agents/<name>.agent.md` | Copilot tools and models are mapped to Claude Code ones (`sonnet` / `haiku`, `mcp__<server>__*`) |
+| `.claude/skills/`, `.claude/references/`, `.claude/templates/` | same folders under `.github/` | Path references are rewritten to `.claude/...` |
+| `.claude/skills/translate-mockup-to-powerbi/` | `.github/prompts/translate-mockup-to-powerbi.prompt.md` | Runs forked inside `pbi-report` |
+| `CLAUDE.md` | `.github/copilot-instructions.md` | Adds a Claude Code section |
+| `.mcp.json`, `.claude/settings.json`, `/build-pbi-project` | `cli/claude-overlay/` | Claude-only sources |
+
+**Never edit the generated files.** Edit the `.github/` source (or `cli/claude-overlay/`), then run `node cli/scripts/build-claude.js`. The `Check Claude Code mirror` workflow fails a PR whose mirror is stale.
+
+### Prerequisites
+
+- Claude Code (CLI, VS Code extension, or desktop app)
+- Node.js 18+ for the `powerbi-modeling-mcp` server (started via `npx`; local server is Windows-only and needs Power BI Desktop)
+- Power BI Desktop and Python 3.10+, same as above
+
+On first launch Claude Code asks you to approve the project MCP servers in `.mcp.json`. Check them with `/mcp`.
+
+### Invocation
+
+| Mode | Copilot | Claude Code |
+|---|---|---|
+| Full project | `@delivery-lead Build from spec/x.md` | `/build-pbi-project <ProjectName>/spec/x.md` |
+| Full project (alternative) | — | `claude --agent delivery-lead` |
+| Single task, delegated | `@pbi-report Add a bar chart…` | `@agent-pbi-report Add a bar chart…` |
+| Single task, interactive | — | `claude --agent pbi-semantic-model` |
+| Mockup translation | prompt file | `/translate-mockup-to-powerbi <ProjectName> <image path>` |
+
+Why the orchestrator has its own entry point: Claude Code subagents never get the tool for asking the user questions, so the delivery-lead approval gates only work in the main conversation. `/build-pbi-project` loads delivery-lead into the main thread. From there it delegates each phase to the specialist subagents and relays their `## Open Questions` back to you.
+
+### Observability
+
+Claude Code transcripts, including each subagent's run, are stored under `~/.claude/projects/<project>/`. `workflow_state.json` is still the authoritative workflow state.
 
 ---
 
@@ -124,7 +169,7 @@ Skills are self-contained knowledge packages consumed by agents. Each skill has 
 
 ### Shared References
 
-Cross-cutting references in `.github/references/`:
+Cross-cutting references in `.github/references/` (mirrored to `.claude/references/` for Claude Code):
 - `naming-conventions.md` — naming standards for all objects
 - `pbip-folder-structure.md` — PBIP workspace folder layout
 - `security-rls-best-practices.md` — Row-level security patterns
@@ -135,7 +180,9 @@ Cross-cutting references in `.github/references/`:
 
 ### Prerequisites
 
-- **VS Code** with **GitHub Copilot** (Chat + Agents enabled)
+- One AI client:
+  - **VS Code** with **GitHub Copilot** (Chat + Agents enabled), or
+  - **Claude Code**, plus **Node.js 18+** for the `powerbi-modeling-mcp` server
 - **Power BI Desktop** (December 2025+ for PBIR support)
 - **Python 3.10+** (for mock data generation and test execution)
 
@@ -162,6 +209,12 @@ Use the `delivery-lead` agent to build a complete project from a specification.
 
 ```
 @delivery-lead Build a Power BI project from spec/sample_spec.md
+```
+
+In Claude Code:
+
+```
+/build-pbi-project spec/sample_spec.md
 ```
 
 The orchestrator coordinates all agents through a 7-phase workflow:
@@ -215,6 +268,8 @@ Invoke any agent directly for specific tasks:
 @data-generator Generate mock data for the SalesOverview semantic model
 ```
 
+In Claude Code, prefix the agent name with `agent-` (for example `@agent-pbi-report Create a Deneb heatmap…`). A delegated subagent cannot ask questions, so it ends with an `## Open Questions` section when it needs input. For an interactive session with a single specialist, start `claude --agent <name>`.
+
 Each agent automatically discovers the project context (TMDL files, existing visuals, blueprint) before acting.
 
 ---
@@ -260,7 +315,7 @@ Each agent automatically discovers the project context (TMDL files, existing vis
 
 ## Workflow Observability
 
-The agentic workflow is observable through a combination of repository artifacts and local VS Code session logs.
+The agentic workflow is observable through a combination of repository artifacts and local session logs (VS Code Copilot or Claude Code).
 
 ### Repository-Native Sources
 
@@ -273,6 +328,11 @@ The agentic workflow is observable through a combination of repository artifacts
 - VS Code Copilot transcripts under the local `workspaceStorage/.../GitHub.copilot-chat/transcripts/` folder show user prompts, assistant messages, and tool execution events.
 - `chat-session-resources/` stores captured tool outputs referenced by the transcript.
 - These local files are useful for reconstructing the coordinator's execution flow during a session.
+
+### Local Claude Code Session Sources
+
+- Claude Code stores session transcripts, including each subagent run, as JSONL under `~/.claude/projects/<project>/`.
+- `/resume` reopens a past session to inspect or continue it.
 
 ### Current Limits
 
@@ -288,17 +348,18 @@ The agentic workflow is observable through a combination of repository artifacts
 
 1. **Install the toolkit** into your target workspace:
    ```bash
-   npx pbi-agent-squad install --all
+   npx pbi-agent-squad install --all                  # GitHub Copilot
+   npx pbi-agent-squad install --all --target claude  # Claude Code
    ```
 2. **Install Python dependencies** (for data generation and testing):
    ```bash
-   pip install -r .github/skills/functional-testing/scripts/requirements.txt
+   pip install -r https://raw.githubusercontent.com/avanade/agentic-powerbi-squad/main/requirements.txt
    ```
-3. **Open VS Code** with GitHub Copilot enabled on your Power BI project
+3. **Open your Power BI project** in VS Code with GitHub Copilot enabled, or run `claude` in the project folder (approve the `.mcp.json` servers on first launch)
 4. **Start with a specification** — use `[ProjectName]/spec/specification_template.md` as the template
 5. **Choose your mode**:
-   - **Full project**: `@delivery-lead Build from spec/my_spec.md`
-   - **Single task**: `@pbi-semantic-model Create a logical model for <requirements>`
+   - **Full project**: `@delivery-lead Build from spec/my_spec.md` (Copilot) or `/build-pbi-project spec/my_spec.md` (Claude Code)
+   - **Single task**: `@pbi-semantic-model Create a logical model for <requirements>` (Copilot) or `@agent-pbi-semantic-model …` (Claude Code)
 6. **Open the result** in Power BI Desktop: open the `.pbip` file from the `PBIP/` folder
 
 ### Getting Started (Contributors / Fork)
@@ -316,13 +377,15 @@ The agentic workflow is observable through a combination of repository artifacts
    pip install -r requirements.txt
    ```
 
-4. **Open in VS Code** with GitHub Copilot enabled.
+4. **Open in VS Code** with GitHub Copilot enabled, or run `claude` in the repository folder. The committed `.claude/` mirror is picked up automatically.
 
 5. **Start with a specification** — use `spec/specification_template.md` as the template and `spec/sample_spec.md` as a worked example.
 
 6. **Choose your mode**:
-   - **Full project**: `@delivery-lead Build from spec/sample_spec.md`
-   - **Single task**: `@pbi-semantic-model Create a logical model for <requirements>`
+   - **Full project**: `@delivery-lead Build from spec/sample_spec.md` (Copilot) or `/build-pbi-project spec/sample_spec.md` (Claude Code)
+   - **Single task**: `@pbi-semantic-model Create a logical model for <requirements>` (Copilot) or `@agent-pbi-semantic-model …` (Claude Code)
+
+   If you change anything under `.github/agents`, `.github/skills`, `.github/references`, `.github/prompts`, or `copilot-instructions.md`, run `node cli/scripts/build-claude.js` and commit the regenerated mirror.
 
 7. **Open the result** in Power BI Desktop: open the `.pbip` file from the `PBIP/` folder.
 

@@ -2,6 +2,8 @@
  * Component registry — all installable agents, skills, and references.
  */
 
+const path = require('path');
+
 const COMPONENT_REGISTRY = [
   // ─── Agents ───────────────────────────────────────────────────────────────────
   {
@@ -266,9 +268,96 @@ const COMPONENT_REGISTRY = [
     description: 'Repository-level copilot-instructions.md for Power BI projects',
     sourcePath: 'copilot-instructions.md',
     targetPath: 'copilot-instructions.md',
+    targets: ['copilot'],
     tags: ['config', 'copilot']
+  },
+
+  // ─── Claude Code only ─────────────────────────────────────────────────────────
+  // `claude.sourcePath` is relative to assets/claude/, `claude.targetPath` to the workspace root.
+  {
+    id: 'skill:build-pbi-project',
+    type: 'skill',
+    name: 'Build PBI Project (Claude entry point)',
+    description: 'Runs the delivery-lead workflow in the main thread: /build-pbi-project <spec>',
+    targets: ['claude'],
+    tags: ['orchestration', 'claude']
+  },
+  {
+    id: 'skill:translate-mockup-to-powerbi',
+    type: 'skill',
+    name: 'Translate Mockup to Power BI',
+    description: 'Mockup/screenshot to report blueprint, forked into pbi-report',
+    targets: ['claude'],
+    tags: ['report', 'design', 'claude']
+  },
+  {
+    id: 'template:claude-md',
+    type: 'template',
+    name: 'CLAUDE.md',
+    description: 'Repository-level CLAUDE.md for Power BI projects',
+    targets: ['claude'],
+    preserveExisting: true,
+    claude: { sourcePath: 'CLAUDE.md', targetPath: 'CLAUDE.md' },
+    tags: ['config', 'claude']
+  },
+  {
+    id: 'config:mcp',
+    type: 'config',
+    name: 'MCP servers (.mcp.json)',
+    description: 'powerbi-modeling-mcp and Microsoft Learn MCP server declarations',
+    targets: ['claude'],
+    preserveExisting: true,
+    claude: { sourcePath: '.mcp.json', targetPath: '.mcp.json' },
+    tags: ['config', 'mcp', 'claude']
+  },
+  {
+    id: 'config:claude-settings',
+    type: 'config',
+    name: 'Claude Code project settings',
+    description: 'Permission allowlist for squad scripts and pbir validate',
+    targets: ['claude'],
+    preserveExisting: true,
+    claude: { sourcePath: '.claude/settings.json', targetPath: '.claude/settings.json' },
+    tags: ['config', 'claude']
   }
 ];
+
+const TARGETS = ['copilot', 'claude'];
+
+// Extra dependencies that only exist for the Claude Code target.
+const CLAUDE_DEPENDENCIES = {
+  'agent:delivery-lead': ['skill:build-pbi-project', 'template:claude-md', 'config:claude-settings'],
+  'agent:pbi-semantic-model': ['config:mcp'],
+  'agent:pbi-qa': ['config:mcp'],
+  'agent:pbi-report': ['config:mcp', 'skill:translate-mockup-to-powerbi']
+};
+
+function supportsTarget(component, target) {
+  return !component.targets || component.targets.includes(target);
+}
+
+/**
+ * Resolve where a component comes from (relative to cli/assets) and where it goes
+ * (relative to the workspace root) for a given target.
+ */
+function getPaths(component, target) {
+  if (target === 'copilot') {
+    return { source: component.sourcePath, dest: path.posix.join('.github', component.targetPath) };
+  }
+  if (component.claude) {
+    return {
+      source: path.posix.join('claude', component.claude.sourcePath),
+      dest: component.claude.targetPath
+    };
+  }
+  const shortId = component.id.split(':')[1];
+  const rel = component.type === 'agent'
+    ? `agents/${shortId}.md`
+    : component.type === 'skill' && !component.targetPath
+      ? `skills/${shortId}`
+      : component.targetPath;
+  return { source: path.posix.join('claude', '.claude', rel), dest: path.posix.join('.claude', rel) };
+}
 
 function getComponentsByType(type) {
   return COMPONENT_REGISTRY.filter(c => c.type === type);
@@ -290,7 +379,7 @@ function findComponents(query) {
 /**
  * Resolve all dependencies for a set of component IDs (recursive).
  */
-function resolveDependencies(ids) {
+function resolveDependencies(ids, target = 'copilot') {
   const resolved = new Set();
   const queue = [...ids];
   while (queue.length > 0) {
@@ -298,10 +387,13 @@ function resolveDependencies(ids) {
     if (resolved.has(id)) continue;
     resolved.add(id);
     const comp = getComponentById(id);
-    if (comp && comp.dependencies) {
-      for (const dep of comp.dependencies) {
-        if (!resolved.has(dep)) queue.push(dep);
-      }
+    if (!comp) continue;
+    const deps = [
+      ...(comp.dependencies || []),
+      ...(target === 'claude' ? CLAUDE_DEPENDENCIES[id] || [] : [])
+    ];
+    for (const dep of deps) {
+      if (!resolved.has(dep)) queue.push(dep);
     }
   }
   return [...resolved];
@@ -309,6 +401,9 @@ function resolveDependencies(ids) {
 
 module.exports = {
   COMPONENT_REGISTRY,
+  TARGETS,
+  supportsTarget,
+  getPaths,
   getComponentsByType,
   getComponentById,
   findComponents,

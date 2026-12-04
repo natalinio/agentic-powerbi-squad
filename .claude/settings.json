@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python .claude/skills/*)",
+      "Bash(pip install -r *)",
+      "Bash(pbir validate *)",
+      "PowerShell(python .claude/skills/*)",
+      "PowerShell(.claude/skills/functional-testing/scripts/get_pbi_desktop_port.ps1*)",
+      "PowerShell(pbir validate *)"
+    ],
+    "deny": [
+      "Bash(pbir setup*)",
+      "PowerShell(pbir setup*)"
+    ]
+  }
+}

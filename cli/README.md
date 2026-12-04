@@ -8,7 +8,16 @@ CLI package to install Power BI Agent Squad agents, skills, references, and temp
 npx pbi-agent-squad install --all
 ```
 
-This creates a `.github/` folder in the current directory and copies the selected components there.
+This creates a `.github/` folder in the current directory and copies the selected components there (GitHub Copilot).
+
+For Claude Code:
+
+```bash
+npx pbi-agent-squad install --all --target claude   # .claude/, CLAUDE.md, .mcp.json
+npx pbi-agent-squad install --all --target both     # Copilot and Claude Code
+```
+
+Every command accepts `--target copilot|claude|both` (default `copilot`). An existing `CLAUDE.md`, `.mcp.json`, or `.claude/settings.json` is never overwritten without `--force`.
 
 ## Common Commands
 
@@ -38,7 +47,7 @@ npx pbi-agent-squad uninstall skill:dax-development
 ## Requirements
 
 - Node.js 18+
-- VS Code with GitHub Copilot for actual agent usage after installation
+- VS Code with GitHub Copilot, or Claude Code, for actual agent usage after installation
 
 ## Source Repository
 

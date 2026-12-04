@@ -33,7 +33,7 @@ Before starting report quality validation:
 | **Input** | `<ProjectName>/spec/report_blueprint.json`, all TMDL files, PBIR page/visual files |
 | **Output** | `<ProjectName>/tests/report_validation_execution.md` |
 
-> **Performance Rule**: Load the full PBIR payload into context only when strictly necessary. Run `.github/scripts/validate_pbir_report.py <ProjectName>` for bulk validation first; inspect raw PBIR files individually only for targeted remediation.
+> **Performance Rule**: Load the full PBIR payload into context only when strictly necessary. Run `.github/skills/report-quality-validation/scripts/validate_pbir_report.py <ProjectName>` for bulk validation first; inspect raw PBIR files individually only for targeted remediation.
 
 > **CLI Rule**: If the local `pbir` CLI is available, it may be used for a fast local pre-check (`pbir validate`, `pbir tree -v`, `pbir fields list`, `pbir filters list`) but it does **NOT** replace the repository validator or the final report produced by this skill. Never run `pbir setup` here. Always clear or replace the active `pbir` connection first so commands target the current project report instead of a stale session.
 

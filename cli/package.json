@@ -1,7 +1,7 @@
 {
   "name": "pbi-agent-squad",
-  "version": "0.2.1",
-  "description": "CLI to install Power BI Agent Squad components (agents, skills, references) into your workspace",
+  "version": "0.3.0",
+  "description": "CLI to install Power BI Agent Squad components (agents, skills, references) for GitHub Copilot and Claude Code",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -21,6 +21,7 @@
   "keywords": [
     "power-bi",
     "copilot",
+    "claude-code",
     "agents",
     "tmdl",
     "dax",
@@ -33,6 +34,8 @@
   },
   "scripts": {
     "build": "node scripts/copy-assets.js",
+    "build:claude": "node scripts/build-claude.js",
+    "check:claude": "node scripts/build-claude.js && git diff --exit-code -- ../.claude ../CLAUDE.md ../.mcp.json",
     "prepublishOnly": "npm run build"
   }
 }

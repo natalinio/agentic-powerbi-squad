@@ -13,9 +13,9 @@ Prerequisites:
 - Dependencies installed: pip install -r requirements.txt
 
 Usage:
-    python .github/scripts/run_tests.py <ProjectName>
-    python .github/scripts/run_tests.py <ProjectName> --port 65518
-    python .github/scripts/run_tests.py <ProjectName> --verbose
+    python .github/skills/functional-testing/scripts/run_tests.py <ProjectName>
+    python .github/skills/functional-testing/scripts/run_tests.py <ProjectName> --port 65518
+    python .github/skills/functional-testing/scripts/run_tests.py <ProjectName> --verbose
 
 Arguments:
     ProjectName: Name of the project folder (e.g., SalesOverviewFYTD)

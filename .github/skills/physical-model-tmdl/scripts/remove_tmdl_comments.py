@@ -10,8 +10,8 @@ and removes any lines containing /// or // comments at the TMDL structure level.
 DAX comments inside measure expressions are preserved.
 
 Usage:
-    python .github/scripts/remove_tmdl_comments.py <ProjectName>
-    python .github/scripts/remove_tmdl_comments.py <ProjectName> --dry-run
+    python .github/skills/physical-model-tmdl/scripts/remove_tmdl_comments.py <ProjectName>
+    python .github/skills/physical-model-tmdl/scripts/remove_tmdl_comments.py <ProjectName> --dry-run
 
 Arguments:
     ProjectName: Name of the project folder (e.g., SalesOverviewFYTD)
@@ -25,7 +25,7 @@ from pathlib import Path
 
 def find_definition_folder(project_name: str) -> Path:
     """Auto-discover the TMDL definition folder for a project."""
-    repo_root = Path(__file__).resolve().parent.parent.parent
+    repo_root = Path(__file__).resolve().parents[4]  # scripts > skill > skills > .github|.claude > repo root
     pbip_folder = repo_root / project_name / "PBIP"
 
     if not pbip_folder.exists():

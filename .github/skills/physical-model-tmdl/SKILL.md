@@ -1035,13 +1035,13 @@ After generating ALL TMDL files, the agent MUST instruct the user to run the fol
 
 ### 1. Fix LineageTags (Prevent GUID Collisions)
 ```powershell
-python .github/scripts/fix_lineage_tags.py <ProjectName>
+python .github/skills/physical-model-tmdl/scripts/fix_lineage_tags.py <ProjectName>
 ```
 This regenerates all `lineageTag` values with cryptographically unique UUID v4, preventing "lineage-tag already exists" errors.
 
 ### 2. Remove TMDL Comments (Prevent Parsing Errors)
 ```powershell
-python .github/scripts/remove_tmdl_comments.py <ProjectName>
+python .github/skills/physical-model-tmdl/scripts/remove_tmdl_comments.py <ProjectName>
 ```
 This removes any accidentally generated `///` or `//` comments at the TMDL structure level that would cause Power BI Desktop parsing failures.
 

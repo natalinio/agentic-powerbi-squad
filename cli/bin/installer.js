@@ -1,25 +1,16 @@
 /**
- * Installer — copies component files from assets to workspace .github/ directory.
+ * Installer — copies component files from assets into the workspace for a target
+ * (copilot -> .github/, claude -> .claude/ plus CLAUDE.md and .mcp.json at the root).
  */
 
 const fs = require('fs');
 const path = require('path');
 const lockfile = require('./lockfile');
+const { copyRecursive } = require('./fsutil');
+const { getPaths } = require('./registry');
+const { version: PACKAGE_VERSION } = require('../package.json');
 
 const ASSETS_DIR = path.join(__dirname, '..', 'assets');
-
-function copyRecursive(src, dest) {
-  const stat = fs.statSync(src);
-  if (stat.isDirectory()) {
-    fs.mkdirSync(dest, { recursive: true });
-    for (const entry of fs.readdirSync(src)) {
-      copyRecursive(path.join(src, entry), path.join(dest, entry));
-    }
-  } else {
-    fs.mkdirSync(path.dirname(dest), { recursive: true });
-    fs.copyFileSync(src, dest);
-  }
-}
 
 function getManifestHash(src) {
   if (fs.statSync(src).isDirectory()) {
@@ -31,50 +22,45 @@ function getManifestHash(src) {
 }
 
 /**
- * Install a single component.
- * Returns: 'installed' | 'skipped' | 'updated'
+ * Install a single component into workspaceRoot for the given target.
+ * Returns: 'installed' | 'updated' | 'skipped' | 'preserved'
  */
-function installComponent(component, targetDir, lock, options = {}) {
-  const sourcePath = path.join(ASSETS_DIR, component.sourcePath);
-  const destPath = path.join(targetDir, component.targetPath);
+function installComponent(component, workspaceRoot, lock, target, options = {}) {
+  const { source, dest } = getPaths(component, target);
+  const sourcePath = path.join(ASSETS_DIR, source);
+  const destPath = path.join(workspaceRoot, dest);
 
-  // Check if source exists
   if (!fs.existsSync(sourcePath)) {
-    throw new Error(`Source not found: ${component.sourcePath}`);
+    throw new Error(`Source not found: ${source}`);
   }
 
-  // Check if already installed and user-modified
-  if (lockfile.isInstalled(lock, component.id) && !options.force) {
-    if (fs.existsSync(destPath)) {
-      const currentContent = getManifestHash(destPath);
-      if (lockfile.checkUserModified(lock, component.id, currentContent)) {
-        return 'skipped';
-      }
+  const wasInstalled = lockfile.isInstalled(lock, component.id);
+
+  // Never clobber a pre-existing user file (CLAUDE.md, .mcp.json, settings) we did not install.
+  if (!wasInstalled && component.preserveExisting && fs.existsSync(destPath) && !options.force) {
+    return 'preserved';
+  }
+
+  if (wasInstalled && !options.force && fs.existsSync(destPath)) {
+    if (lockfile.checkUserModified(lock, component.id, getManifestHash(destPath))) {
+      return 'skipped';
     }
   }
 
-  // Copy
   copyRecursive(sourcePath, destPath);
+  lockfile.markInstalled(lock, component.id, dest, getManifestHash(sourcePath), PACKAGE_VERSION);
 
-  // Update lock
-  const content = getManifestHash(sourcePath);
-  lockfile.markInstalled(lock, component.id, component.targetPath, content, '0.1.0');
-
-  return lockfile.isInstalled(lock, component.id) ? 'updated' : 'installed';
+  return wasInstalled ? 'updated' : 'installed';
 }
 
 /**
  * Uninstall a component (delete files and remove from lock).
  */
-function uninstallComponent(component, targetDir, lock) {
-  const destPath = path.join(targetDir, component.targetPath);
+function uninstallComponent(component, workspaceRoot, lock, target) {
+  const { dest } = getPaths(component, target);
+  const destPath = path.join(workspaceRoot, dest);
   if (fs.existsSync(destPath)) {
-    const stat = fs.statSync(destPath);
-    if (stat.isDirectory()) {
-      fs.rmSync(destPath, { recursive: true, force: true });
-    } else {
-      fs.unlinkSync(destPath);
-    }
+    fs.rmSync(destPath, { recursive: true, force: true });
   }
   lockfile.markRemoved(lock, component.id);
 }

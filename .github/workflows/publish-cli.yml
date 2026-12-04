@@ -8,6 +8,7 @@ on:
       - '.github/skills/**'
       - '.github/references/**'
       - '.github/templates/**'
+      - '.github/prompts/**'
       - '.github/copilot-instructions.md'
       - 'cli/**'
 

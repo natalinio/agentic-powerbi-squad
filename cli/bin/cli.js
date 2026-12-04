@@ -2,8 +2,10 @@
 'use strict';
 
 const path = require('path');
-const fs = require('fs');
-const { COMPONENT_REGISTRY, getComponentsByType, getComponentById, findComponents, resolveDependencies } = require('./registry');
+const {
+  COMPONENT_REGISTRY, TARGETS, supportsTarget, getPaths,
+  getComponentsByType, getComponentById, resolveDependencies
+} = require('./registry');
 const { loadLockFile, saveLockFile } = require('./lockfile');
 const { installComponent, uninstallComponent } = require('./installer');
 
@@ -25,8 +27,24 @@ function warn(msg) { console.log(`${COLORS.yellow}⚠${COLORS.reset} ${msg}`); }
 function error(msg) { console.error(`${COLORS.red}✗${COLORS.reset} ${msg}`); }
 function info(msg) { console.log(`${COLORS.cyan}ℹ${COLORS.reset} ${msg}`); }
 
-function getTargetDir() {
-  return path.join(process.cwd(), '.github');
+const LOCK_DIRS = { copilot: '.github', claude: '.claude' };
+
+function getWorkspaceRoot() {
+  return process.cwd();
+}
+
+/** Directory holding the lock file for a target. */
+function getLockDir(target) {
+  return path.join(getWorkspaceRoot(), LOCK_DIRS[target]);
+}
+
+/** Parse --target copilot|claude|both (default: copilot). Returns null on invalid input. */
+function getTargets(args) {
+  const value = getArgValue(args, '--target') || 'copilot';
+  if (value === 'both') return [...TARGETS];
+  if (TARGETS.includes(value)) return [value];
+  error(`Unknown target: ${value}. Use copilot, claude, or both.`);
+  return null;
 }
 
 function printUsage() {
@@ -40,6 +58,11 @@ ${COLORS.bold}Usage:${COLORS.reset}
   pbi-agent-squad status                  Show installed components
   pbi-agent-squad update [options]        Update installed components
 
+${COLORS.bold}Target:${COLORS.reset}
+  --target copilot         GitHub Copilot: .github/ (default)
+  --target claude          Claude Code: .claude/, CLAUDE.md, .mcp.json
+  --target both            Both clients
+
 ${COLORS.bold}Install options:${COLORS.reset}
   --all                    Install all components
   --agent <name>           Install a specific agent (with dependencies)
@@ -48,18 +71,18 @@ ${COLORS.bold}Install options:${COLORS.reset}
   --agents                 Install all agents (with dependencies)
   --skills                 Install all skills
   --refs                   Install all references
-  --force                  Overwrite user-modified files
+  --force                  Overwrite user-modified or pre-existing files
 
 ${COLORS.bold}Examples:${COLORS.reset}
   pbi-agent-squad install --all
-  pbi-agent-squad install --agent pbi-report --agent pbi-qa
+  pbi-agent-squad install --all --target claude
+  pbi-agent-squad install --agent pbi-report --agent pbi-qa --target both
   pbi-agent-squad install --skill dax-development --skill svg-visuals
-  pbi-agent-squad install --agents
-  pbi-agent-squad list
+  pbi-agent-squad list --target claude
   pbi-agent-squad list --type skill
-  pbi-agent-squad status
-  pbi-agent-squad uninstall skill:dax-development
-  pbi-agent-squad update --all
+  pbi-agent-squad status --target both
+  pbi-agent-squad uninstall skill:dax-development --target claude
+  pbi-agent-squad update --all --target claude
 `);
 }
 
@@ -67,9 +90,12 @@ ${COLORS.bold}Examples:${COLORS.reset}
 
 function cmdList(args) {
   const typeFilter = getArgValue(args, '--type');
-  let components = COMPONENT_REGISTRY;
-  if (typeFilter) {
-    components = getComponentsByType(typeFilter);
+  const targetArg = getArgValue(args, '--target');
+  let components = typeFilter ? getComponentsByType(typeFilter) : COMPONENT_REGISTRY;
+  if (targetArg) {
+    const targets = getTargets(args);
+    if (!targets) return;
+    components = components.filter(c => targets.some(t => supportsTarget(c, t)));
   }
 
   const grouped = {};
@@ -83,173 +109,183 @@ function cmdList(args) {
     log('─'.repeat(60));
     for (const item of items) {
       const shortId = item.id.split(':')[1];
-      log(`  ${COLORS.cyan}${shortId.padEnd(28)}${COLORS.reset} ${item.description}`);
+      const only = item.targets ? `${COLORS.dim} [${item.targets.join(', ')} only]${COLORS.reset}` : '';
+      log(`  ${COLORS.cyan}${shortId.padEnd(28)}${COLORS.reset} ${item.description}${only}`);
     }
   }
   log('');
+}
+
+/** Work out which component IDs an install command asks for. Returns null on error. */
+function selectComponents(args, target) {
+  const forTarget = (list) => list.filter(c => supportsTarget(c, target)).map(c => c.id);
+
+  if (args.includes('--all')) return forTarget(COMPONENT_REGISTRY);
+  if (args.includes('--agents')) return resolveDependencies(forTarget(getComponentsByType('agent')), target);
+  if (args.includes('--skills')) return forTarget(getComponentsByType('skill'));
+  if (args.includes('--refs')) return forTarget(getComponentsByType('reference'));
+
+  const ids = [];
+  const kinds = [['--agent', 'agent', 'agent'], ['--skill', 'skill', 'skill'], ['--ref', 'ref', 'reference']];
+  for (const [flag, prefix, type] of kinds) {
+    for (const name of getAllArgValues(args, flag)) {
+      const id = `${prefix}:${name}`;
+      if (!getComponentById(id)) { error(`Unknown ${type}: ${name}`); listSimilar(type, name); return null; }
+      ids.push(id);
+    }
+  }
+
+  if (ids.length === 0) {
+    error('No components specified. Use --all, --agents, --skills, or specify individual components.');
+    log('  Run: pbi-agent-squad list');
+    return null;
+  }
+  return resolveDependencies(ids, target);
 }
 
 function cmdInstall(args) {
-  const targetDir = getTargetDir();
-  const lock = loadLockFile(targetDir);
+  const targets = getTargets(args);
+  if (!targets) return;
   const force = args.includes('--force');
-  let idsToInstall = [];
+  const root = getWorkspaceRoot();
 
-  if (args.includes('--all')) {
-    idsToInstall = COMPONENT_REGISTRY.map(c => c.id);
-  } else if (args.includes('--agents')) {
-    const agentIds = getComponentsByType('agent').map(c => c.id);
-    idsToInstall = resolveDependencies(agentIds);
-  } else if (args.includes('--skills')) {
-    idsToInstall = getComponentsByType('skill').map(c => c.id);
-  } else if (args.includes('--refs')) {
-    idsToInstall = getComponentsByType('reference').map(c => c.id);
-  } else {
-    // Collect --agent, --skill, --ref values
-    const agents = getAllArgValues(args, '--agent');
-    const skills = getAllArgValues(args, '--skill');
-    const refs = getAllArgValues(args, '--ref');
+  for (const target of targets) {
+    const ids = selectComponents(args, target);
+    if (!ids) return;
+    const lockDir = getLockDir(target);
+    const lock = loadLockFile(lockDir);
 
-    for (const name of agents) {
-      const id = `agent:${name}`;
-      if (!getComponentById(id)) { error(`Unknown agent: ${name}`); listSimilar('agent', name); return; }
-      idsToInstall.push(id);
-    }
-    for (const name of skills) {
-      const id = `skill:${name}`;
-      if (!getComponentById(id)) { error(`Unknown skill: ${name}`); listSimilar('skill', name); return; }
-      idsToInstall.push(id);
-    }
-    for (const name of refs) {
-      const id = `ref:${name}`;
-      if (!getComponentById(id)) { error(`Unknown reference: ${name}`); listSimilar('reference', name); return; }
-      idsToInstall.push(id);
-    }
+    info(`[${target}] Installing ${ids.length} component(s) into ${root}`);
+    log('');
 
-    if (idsToInstall.length === 0) {
-      error('No components specified. Use --all, --agents, --skills, or specify individual components.');
-      log('  Run: pbi-agent-squad list');
-      return;
-    }
-
-    // Resolve dependencies
-    idsToInstall = resolveDependencies(idsToInstall);
-  }
-
-  info(`Installing ${idsToInstall.length} component(s) into ${targetDir}`);
-  log('');
-
-  let installed = 0, skipped = 0, failed = 0;
-
-  for (const id of idsToInstall) {
-    const comp = getComponentById(id);
-    if (!comp) { warn(`Unknown component: ${id}`); continue; }
-    try {
-      const result = installComponent(comp, targetDir, lock, { force });
-      if (result === 'skipped') {
-        warn(`${comp.name} — skipped (user-modified, use --force to overwrite)`);
-        skipped++;
-      } else {
-        success(`${comp.name}`);
-        installed++;
+    let installed = 0, skipped = 0, failed = 0;
+    for (const id of ids) {
+      const comp = getComponentById(id);
+      if (!comp) { warn(`Unknown component: ${id}`); continue; }
+      if (!supportsTarget(comp, target)) { warn(`${comp.name} — not available for ${target}, skipped`); continue; }
+      try {
+        const result = installComponent(comp, root, lock, target, { force });
+        if (result === 'skipped') {
+          warn(`${comp.name} — skipped (user-modified, use --force to overwrite)`);
+          skipped++;
+        } else if (result === 'preserved') {
+          warn(`${comp.name} — kept your existing ${getPaths(comp, target).dest} (use --force to overwrite)`);
+          skipped++;
+        } else {
+          success(`${comp.name}`);
+          installed++;
+        }
+      } catch (err) {
+        error(`${comp.name} — ${err.message}`);
+        failed++;
       }
-    } catch (err) {
-      error(`${comp.name} — ${err.message}`);
-      failed++;
+    }
+
+    saveLockFile(lockDir, lock);
+    log('');
+    info(`[${target}] Done: ${installed} installed, ${skipped} skipped, ${failed} failed`);
+    if (target === 'claude' && installed > 0) {
+      info('Claude Code: run /build-pbi-project <spec> for the full workflow, or @agent-<name> for a single task.');
     }
   }
-
-  saveLockFile(targetDir, lock);
-  log('');
-  info(`Done: ${installed} installed, ${skipped} skipped, ${failed} failed`);
 }
 
 function cmdUninstall(args) {
-  const ids = args.filter(a => !a.startsWith('-'));
+  const targets = getTargets(args);
+  if (!targets) return;
+  const ids = positionalArgs(args);
   if (ids.length === 0) {
     error('Specify component IDs to uninstall. Example: pbi-agent-squad uninstall skill:dax-development');
     return;
   }
 
-  const targetDir = getTargetDir();
-  const lock = loadLockFile(targetDir);
-
-  for (const id of ids) {
-    const comp = getComponentById(id);
-    if (!comp) { warn(`Unknown component: ${id}`); continue; }
-    uninstallComponent(comp, targetDir, lock);
-    success(`Uninstalled: ${comp.name}`);
+  for (const target of targets) {
+    const lockDir = getLockDir(target);
+    const lock = loadLockFile(lockDir);
+    for (const id of ids) {
+      const comp = getComponentById(id);
+      if (!comp) { warn(`Unknown component: ${id}`); continue; }
+      if (!supportsTarget(comp, target)) continue;
+      uninstallComponent(comp, getWorkspaceRoot(), lock, target);
+      success(`[${target}] Uninstalled: ${comp.name}`);
+    }
+    saveLockFile(lockDir, lock);
   }
-
-  saveLockFile(targetDir, lock);
 }
 
-function cmdStatus() {
-  const targetDir = getTargetDir();
-  const lock = loadLockFile(targetDir);
-  const components = Object.values(lock.components);
+function cmdStatus(args) {
+  const targets = getTargets(args);
+  if (!targets) return;
 
-  if (components.length === 0) {
-    info('No components installed. Run: pbi-agent-squad install --all');
-    return;
-  }
+  for (const target of targets) {
+    const lockDir = getLockDir(target);
+    const lock = loadLockFile(lockDir);
+    const components = Object.values(lock.components);
 
-  log(`\n${COLORS.bold}Installed Components${COLORS.reset} (${components.length})`);
-  log('─'.repeat(60));
-  for (const entry of components) {
-    const status = entry.userModified
-      ? `${COLORS.yellow}modified${COLORS.reset}`
-      : `${COLORS.green}clean${COLORS.reset}`;
-    const shortId = entry.id.split(':')[1];
-    log(`  ${shortId.padEnd(28)} ${status}  ${COLORS.dim}v${entry.version}${COLORS.reset}`);
+    if (components.length === 0) {
+      info(`[${target}] No components installed. Run: pbi-agent-squad install --all --target ${target}`);
+      continue;
+    }
+
+    log(`\n${COLORS.bold}Installed Components — ${target}${COLORS.reset} (${components.length})`);
+    log('─'.repeat(60));
+    for (const entry of components) {
+      const status = entry.userModified
+        ? `${COLORS.yellow}modified${COLORS.reset}`
+        : `${COLORS.green}clean${COLORS.reset}`;
+      const shortId = entry.id.split(':')[1];
+      log(`  ${shortId.padEnd(28)} ${status}  ${COLORS.dim}v${entry.version}${COLORS.reset}`);
+    }
+    log(`\n  Lock file: ${path.join(lockDir, '.pbi-agent-squad.lock.json')}`);
+    log('');
   }
-  log(`\n  Lock file: ${path.join(targetDir, '.pbi-agent-squad.lock.json')}`);
-  log('');
 }
 
 function cmdUpdate(args) {
-  const targetDir = getTargetDir();
-  const lock = loadLockFile(targetDir);
+  const targets = getTargets(args);
+  if (!targets) return;
   const force = args.includes('--force');
 
-  let idsToUpdate;
-  if (args.includes('--all')) {
-    idsToUpdate = Object.keys(lock.components);
-  } else {
-    idsToUpdate = args.filter(a => !a.startsWith('-'));
-  }
+  for (const target of targets) {
+    const lockDir = getLockDir(target);
+    const lock = loadLockFile(lockDir);
+    const idsToUpdate = args.includes('--all') ? Object.keys(lock.components) : positionalArgs(args);
 
-  if (idsToUpdate.length === 0) {
-    info('Nothing to update. Use --all or specify component IDs.');
-    return;
-  }
-
-  info(`Updating ${idsToUpdate.length} component(s)...`);
-  let updated = 0, skipped = 0;
-
-  for (const id of idsToUpdate) {
-    const comp = getComponentById(id);
-    if (!comp) { warn(`Unknown: ${id}`); continue; }
-    try {
-      const result = installComponent(comp, targetDir, lock, { force });
-      if (result === 'skipped') {
-        warn(`${comp.name} — skipped (user-modified)`);
-        skipped++;
-      } else {
-        success(`${comp.name} — updated`);
-        updated++;
-      }
-    } catch (err) {
-      error(`${comp.name} — ${err.message}`);
+    if (idsToUpdate.length === 0) {
+      info(`[${target}] Nothing to update. Use --all or specify component IDs.`);
+      continue;
     }
-  }
 
-  saveLockFile(targetDir, lock);
-  log('');
-  info(`Done: ${updated} updated, ${skipped} skipped`);
+    info(`[${target}] Updating ${idsToUpdate.length} component(s)...`);
+    let updated = 0, skipped = 0;
+
+    for (const id of idsToUpdate) {
+      const comp = getComponentById(id);
+      if (!comp) { warn(`Unknown: ${id}`); continue; }
+      if (!supportsTarget(comp, target)) continue;
+      try {
+        const result = installComponent(comp, getWorkspaceRoot(), lock, target, { force });
+        if (result === 'skipped' || result === 'preserved') {
+          warn(`${comp.name} — skipped (user-modified)`);
+          skipped++;
+        } else {
+          success(`${comp.name} — updated`);
+          updated++;
+        }
+      } catch (err) {
+        error(`${comp.name} — ${err.message}`);
+      }
+    }
+
+    saveLockFile(lockDir, lock);
+    log('');
+    info(`[${target}] Done: ${updated} updated, ${skipped} skipped`);
+  }
 }
 
 // ─── Arg helpers ────────────────────────────────────────────────────────────────
+
+const VALUE_FLAGS = new Set(['--target', '--type', '--agent', '--skill', '--ref']);
 
 function getArgValue(args, flag) {
   const idx = args.indexOf(flag);
@@ -264,6 +300,16 @@ function getAllArgValues(args, flag) {
     }
   }
   return values;
+}
+
+/** Arguments that are neither flags nor values of value-taking flags. */
+function positionalArgs(args) {
+  const out = [];
+  for (let i = 0; i < args.length; i++) {
+    if (VALUE_FLAGS.has(args[i])) { i++; continue; }
+    if (!args[i].startsWith('-')) out.push(args[i]);
+  }
+  return out;
 }
 
 function listSimilar(type, name) {
@@ -295,7 +341,7 @@ function main() {
       cmdList(cmdArgs);
       break;
     case 'status':
-      cmdStatus();
+      cmdStatus(cmdArgs);
       break;
     case 'update':
     case 'upgrade':
@@ -307,10 +353,11 @@ function main() {
       printUsage();
       break;
     case '--version':
-    case '-v':
+    case '-v': {
       const pkg = require('../package.json');
       log(pkg.version);
       break;
+    }
     default:
       error(`Unknown command: ${command}`);
       printUsage();

@@ -1,10 +1,13 @@
 /**
  * Copies .github/{agents,skills,references,templates,copilot-instructions.md}
- * into cli/assets/ for distribution in the npm package.
+ * into cli/assets/ for distribution in the npm package (Copilot target), and
+ * generates the Claude Code mirror into cli/assets/claude/ (Claude target).
  */
 
 const fs = require('fs');
 const path = require('path');
+const { copyRecursive, removeIfExists } = require('../bin/fsutil');
+const { build: buildClaude } = require('./build-claude');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const ASSETS_DIR = path.join(__dirname, '..', 'assets');
@@ -17,35 +20,9 @@ const SOURCES = [
   { src: '.github/copilot-instructions.md', dest: 'copilot-instructions.md' }
 ];
 
-function shouldSkip(name) {
-  return name === '__pycache__' || name.endsWith('.pyc');
-}
-
-function copyRecursive(src, dest) {
-  const stat = fs.statSync(src);
-  if (stat.isDirectory()) {
-    fs.mkdirSync(dest, { recursive: true });
-    for (const entry of fs.readdirSync(src)) {
-      if (shouldSkip(entry)) {
-        continue;
-      }
-      copyRecursive(path.join(src, entry), path.join(dest, entry));
-    }
-  } else {
-    if (shouldSkip(path.basename(src))) {
-      return;
-    }
-    fs.mkdirSync(path.dirname(dest), { recursive: true });
-    fs.copyFileSync(src, dest);
-  }
-}
-
 console.log('Copying assets into CLI package...');
 
-// Clean and recreate
-if (fs.existsSync(ASSETS_DIR)) {
-  fs.rmSync(ASSETS_DIR, { recursive: true });
-}
+removeIfExists(ASSETS_DIR);
 fs.mkdirSync(ASSETS_DIR, { recursive: true });
 
 for (const { src, dest } of SOURCES) {
@@ -58,5 +35,8 @@ for (const { src, dest } of SOURCES) {
     console.warn(`  ⚠ Not found: ${src}`);
   }
 }
+
+buildClaude(path.join(ASSETS_DIR, 'claude'));
+console.log('  Claude Code mirror → assets/claude');
 
 console.log('✓ Assets ready for packaging.');
