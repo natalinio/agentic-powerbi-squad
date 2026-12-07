@@ -12,9 +12,9 @@ user-invocable: true
 # Skill: Logical Data Model Design (Kimball Methodology)
 
 ## Prerequisites
-- Reference `.github/skills/logical-model/references/relationship-patterns.md` for advanced relationship patterns.
-- Reference `.github/references/naming-conventions.md` for naming rules.
-- If (and ONLY if) RLS is required by the specs, reference `.github/references/security-rls-best-practices.md` for recommended patterns (dynamic RLS, least privilege, governance).
+- Reference `references/relationship-patterns.md` for advanced relationship patterns.
+- Reference `references/naming-conventions.md` for naming rules.
+- If (and ONLY if) RLS is required by the specs, reference `references/security-rls-best-practices.md` for recommended patterns (dynamic RLS, least privilege, governance).
 
 ## Input / Output
 
@@ -50,7 +50,7 @@ When designing the logical data model, strictly adhere to Kimball dimensional mo
 - **Fact tables**: `Fact_<BusinessProcess>` (e.g., `Fact_Sales`, `Fact_Budget`)
 - **Dimension tables**: `Dim_<Entity>` (e.g., `Dim_Customer`, `Dim_Date`, `Dim_Area`)
 - **Measures table**: `_Measures` (disconnected, prefixed with underscore)
-- See `.github/references/naming-conventions.md` for full column-level naming rules.
+- See `references/naming-conventions.md` for full column-level naming rules.
 
 ### Surrogate Keys
 - ALL dimensions MUST use **integer-based Surrogate Keys** (e.g., `DateKey`, `CustomerKey`) as their Primary Key.

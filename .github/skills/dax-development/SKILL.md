@@ -13,9 +13,9 @@ user-invocable: true
 
 ## Prerequisites — MANDATORY
 Before writing ANY DAX code:
-1. **Read** `.github/skills/dax-development/references/dax-patterns.md` for validated DAX patterns.
-2. **Read** `.github/skills/dax-development/references/dax-pitfalls.md` — anti-hallucination guard for deprecated, non-existent, and commonly confused DAX functions.
-3. **Read** `.github/references/naming-conventions.md` for measure naming rules.
+1. **Read** `references/dax-patterns.md` for validated DAX patterns.
+2. **Read** `references/dax-pitfalls.md` — anti-hallucination guard for deprecated, non-existent, and commonly confused DAX functions.
+3. **Read** `references/naming-conventions.md` for measure naming rules.
 4. **Search** Microsoft documentation with `microsoft_docs_search` for any DAX function you are uncertain about.
 5. **Search** for code examples with `microsoft_code_sample_search` when implementing time intelligence or complex calculations.
 
@@ -179,7 +179,7 @@ measure 'Sales Amount FYTD' =
 
 ## Measure Naming Conventions
 
-Follow `.github/references/naming-conventions.md`. Summary:
+Follow `references/naming-conventions.md`. Summary:
 - **Base measures**: Descriptive name — `'Sales Amount'`, `'Total Quantity'`
 - **Time intelligence**: Suffix with period — `'Sales Amount FYTD'`, `'Sales Amount PY'`
 - **Percentages**: Suffix with `%` — `'Adjusted Profit %'`
@@ -214,7 +214,7 @@ measure 'Budget Status' =
 
 ## BPA Compliance Checklist (Preventive)
 
-**CRITICAL**: Before writing ANY DAX code, review the following Best Practice Analyzer rules from `.github/skills/code-review/references/bpa-rules-reference.md`. These guidelines ensure production-quality measures.
+**CRITICAL**: Before writing ANY DAX code, review the following Best Practice Analyzer rules from `references/bpa-rules-reference.md`. These guidelines ensure production-quality measures.
 
 ### DAX Expression Rules (Error/Warning Severity)
 
@@ -415,7 +415,7 @@ Before finalizing DAX code, verify syntax with MCP:
 4. microsoft_code_sample_search("DAX YTD calculation example")
 ```
 
-**Reference**: See `.github/skills/dax-development/references/dax-optimization-framework.md` for comprehensive performance optimization patterns.
+**Reference**: See `references/dax-optimization-framework.md` for comprehensive performance optimization patterns.
 
 ---
 

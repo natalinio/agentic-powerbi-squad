@@ -222,7 +222,7 @@ Create `<ProjectName>/PBIP/<ProjectName>.Report/definition/pages/<PageObjectName
 }
 ```
 
-Create `<ProjectName>/PBIP/<ProjectName>.Report/StaticResources/SharedResources/BaseThemes/ProjectDefault.json` by copying the repository standard template from `.github/templates/BaseThemes/ProjectDefault.json`.
+Create `<ProjectName>/PBIP/<ProjectName>.Report/StaticResources/SharedResources/BaseThemes/ProjectDefault.json` by copying the standard template bundled with this skill at `assets/ProjectDefault.json`.
 
 > **CRITICAL**: Do NOT create `<ProjectName>.Report/report.json` at report root. That file is PBIR-Legacy and causes a hard failure when combined with PBIR (`definition/` folder).
 

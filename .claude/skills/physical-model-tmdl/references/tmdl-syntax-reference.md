@@ -711,6 +711,6 @@ Operational guidance:
 
 - **`column-properties.md`** — Column-specific property guide with `summarizeBy` rules, `formatString` patterns, `PBI_FormatHint` behavior, annotation syntax
 - **`object-properties.md`** — Complete property reference for all 30+ TMDL object types with valid enum values
-- **`.claude/references/naming-conventions.md`** — Naming standards for all objects (tables, columns, measures, files)
+- **`references/naming-conventions.md`** — Naming standards for all objects (tables, columns, measures, files)
 - [TMDL overview (Microsoft Learn)](https://learn.microsoft.com/en-us/analysis-services/tmdl/tmdl-overview)
 - [TMDL syntax reference (Microsoft Learn)](https://learn.microsoft.com/en-us/analysis-services/tmdl/tmdl-how-to)

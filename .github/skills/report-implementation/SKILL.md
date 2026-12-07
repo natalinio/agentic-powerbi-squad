@@ -36,9 +36,9 @@ Before starting report implementation:
 
 ## References — MANDATORY
 Before generating ANY PBIR JSON:
-1. **READ** `.github/skills/report-implementation/references/pbir-visual-templates.md` for validated visual JSON templates.
-2. **READ** `.github/references/pbip-folder-structure.md` for correct folder hierarchy.
-3. **READ** `.github/references/pbir-cli-integration.md` before using the local `pbir` CLI for any packaged report operation.
+1. **READ** `references/pbir-visual-templates.md` for validated visual JSON templates.
+2. **READ** `references/pbip-folder-structure.md` for correct folder hierarchy.
+3. **READ** `references/pbir-cli-integration.md` before using the local `pbir` CLI for any packaged report operation.
 3. **READ on demand** (load only when needed for the specific task):
    - `references/fields-and-bindings.md` — Field types (Column/Measure/Extension), data roles by visual type, queryState structure
    - `references/filters.md` — Filter types (Categorical, TopN, Advanced, RelativeDate), scope, JSON structure
@@ -171,7 +171,7 @@ Fallback:
 
 **CRITICAL**: PBIR JSON is verbose and deeply nested. The agent MUST NOT guess JSON structures.
 
-1. **Use templates**: Every visual MUST be generated from a template in `.github/skills/report-implementation/references/pbir-visual-templates.md`.
+1. **Use templates**: Every visual MUST be generated from a template in `references/pbir-visual-templates.md`.
 2. **Validate field names**: Every `Entity` and `Property` in visual queries MUST match exactly the TMDL table and column/measure names.
 3. **No invented visuals**: Only generate visuals defined in `report_blueprint.json`.
 4. **Schema compliance**: All JSON files MUST reference the correct Microsoft `$schema` URLs.
@@ -239,7 +239,7 @@ Where `<pageRuntimeId>` is the generated PBIR runtime id for the page.
 
 #### B) Create `page.json`
 
-Use the page template from `.github/skills/report-implementation/references/pbir-visual-templates.md`:
+Use the page template from `references/pbir-visual-templates.md`:
 
 ```json
 {
@@ -292,7 +292,7 @@ Where `<visualRuntimeId>` is the generated PBIR runtime id for the visual.
 #### B) Create `visual.json`
 
 1. **Identify the visual type** from the blueprint's `visualType` field.
-2. **Look up the corresponding template** in `.github/skills/report-implementation/references/pbir-visual-templates.md` (use the Visual Type Mapping table).
+2. **Look up the corresponding template** in `references/pbir-visual-templates.md` (use the Visual Type Mapping table).
 3. **Populate the template** with:
     - `name`: The `visualRuntimeId` generated for the visual.
     - `position`: Map `x`, `y`, `width`, `height` from the blueprint's `position` object. Set `z` and `tabOrder` as deterministic monotonic integers based on visual order. Do NOT assume that increments of `1000` are required.
@@ -359,7 +359,7 @@ Where `<visualRuntimeId>` is the generated PBIR runtime id for the visual.
 For each slicer defined in a page's `slicers` array in the blueprint:
 
 1. **Parse the field reference**: Extract table name and column name from `Table[Column]` syntax.
-2. **Use the slicer template** from `.github/skills/report-implementation/references/pbir-visual-templates.md`.
+2. **Use the slicer template** from `references/pbir-visual-templates.md`.
 3. **Set slicer mode**: Map the blueprint's `type` to PBIR mode:
    - `dropdown` → `"Dropdown"`
    - `list` → `"List"`
@@ -385,7 +385,7 @@ When writing PBIR files:
 Recommended validation:
 - check that the first bytes of each generated JSON file are not `EF BB BF`
 - verify JSON parses cleanly before ending the step
-- convert any generalized lesson from this validation into `.github/skills/report-implementation/references/pbir-visual-templates.md` or `.github/references/pbip-folder-structure.md`
+- convert any generalized lesson from this validation into the canonical sources `.github/skills/report-implementation/references/pbir-visual-templates.md` or `.github/references/pbip-folder-structure.md`
 
 #### PowerShell BOM Warning (CRITICAL)
 When using PowerShell to write JSON files, `[System.Text.Encoding]::UTF8` produces UTF-8 WITH BOM.
@@ -556,5 +556,5 @@ The Report definition folder should look like:
 | Conditional Formatting | `references/conditional-formatting.md` | On demand — CF types, container mappings |
 | Extension Measures | `references/extension-measures.md` | On demand — reportExtensions.json patterns |
 | Visual Formatting Properties | `references/visual-formatting-properties.md` | On demand — containers, property catalogue |
-| Folder Structure | `.github/references/pbip-folder-structure.md` | MANDATORY — folder hierarchy |
-| Design Best Practices | `.github/skills/report-design/references/report-design-visualization-best-practices.md` | On demand |
+| Folder Structure | `references/pbip-folder-structure.md` | MANDATORY — folder hierarchy |
+| Design Best Practices | `references/report-design-visualization-best-practices.md` | On demand |

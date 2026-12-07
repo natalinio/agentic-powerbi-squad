@@ -1,0 +1,8 @@
+{
+  "$comment": "Non-reference files vendored into skills by cli/scripts/sync-skill-deps.js. references/*.md dependencies are detected automatically from skill text and need no entry here.",
+  "assets": {
+    "project-initialization": [
+      { "from": ".github/templates/BaseThemes/ProjectDefault.json", "to": "assets/ProjectDefault.json" }
+    ]
+  }
+}

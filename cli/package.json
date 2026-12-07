@@ -33,7 +33,9 @@
     "node": ">=18.0.0"
   },
   "scripts": {
-    "build": "node scripts/copy-assets.js",
+    "sync:skills": "node scripts/sync-skill-deps.js",
+    "check:skills": "node scripts/sync-skill-deps.js --check",
+    "build": "node scripts/sync-skill-deps.js && node scripts/copy-assets.js",
     "build:claude": "node scripts/build-claude.js",
     "check:claude": "node scripts/build-claude.js && git diff --exit-code -- ../.claude ../CLAUDE.md ../.mcp.json",
     "prepublishOnly": "npm run build"

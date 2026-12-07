@@ -545,7 +545,7 @@ table Dim_Product  // ✅ Dimension table
 table Bridge_StudentCourse  // ✅ Bridge/junction table
 ```
 
-**Official Pattern**: See `.github/references/naming-conventions.md` for full rules.
+**Official Pattern**: See `references/naming-conventions.md` for full rules.
 
 ---
 
@@ -748,7 +748,7 @@ relationship
 
 **Exception**: Bidirectional acceptable for Row-Level Security scenarios (security table → dimension).
 
-**Reference**: See `.github/references/relationship-patterns.md` Section 4.3 for troubleshooting.
+**Reference**: See `references/relationship-patterns.md` Section 4.3 for troubleshooting.
 
 ---
 
@@ -778,7 +778,7 @@ measure 'Total Extended Price' =  // ✅ Calculates directly from physical colum
 
 **Exception**: Calculated columns acceptable for filtering/grouping (e.g., `AgeGroup = IF([Age] < 18, "Child", "Adult")`).
 
-**Reference**: See `.github/references/dax-optimization-framework.md` Section 2 for iterator optimization.
+**Reference**: See `references/dax-optimization-framework.md` Section 2 for iterator optimization.
 
 ---
 
@@ -809,7 +809,7 @@ measure 'Sales vs Target' =
 
 **Pattern**: Mandatory VAR/RETURN for all measures with repeated expressions.
 
-**Reference**: See `.github/references/dax-optimization-framework.md` Section 1.2 for variable optimization.
+**Reference**: See `references/dax-optimization-framework.md` Section 1.2 for variable optimization.
 
 ---
 
@@ -898,11 +898,11 @@ Before writing any TMDL or DAX code, verify syntax against Microsoft official do
 
 ## Version Control
 
-**File**: `.github/references/bpa-rules-reference.md`  
+**File**: `references/bpa-rules-reference.md`  
 **Created**: 2026-02-22  
 **Purpose**: Comprehensive BPA rules reference for semantic model quality assurance  
 **Dependencies**: 
 - Tabular Editor BPA rules (`<ProjectName>/PBIP/BPARules-standard.json`)
-- `.github/references/naming-conventions.md`
-- `.github/references/dax-optimization-framework.md`
-- `.github/references/relationship-patterns.md`
+- `references/naming-conventions.md`
+- `references/dax-optimization-framework.md`
+- `references/relationship-patterns.md`

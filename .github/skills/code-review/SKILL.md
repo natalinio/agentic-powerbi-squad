@@ -15,9 +15,9 @@ Perform a comprehensive cross-check of ALL generated artifacts before the user o
 
 ## Prerequisites — MANDATORY
 Before starting the review:
-1. **Read** `.github/skills/physical-model-tmdl/references/tmdl-syntax-reference.md` for syntax validation rules.
-2. **Read** `.github/references/naming-conventions.md` for naming compliance.
-3. If (and ONLY if) RLS is implemented, **read** `.github/references/security-rls-best-practices.md` and validate the model follows least-privilege, explicit allow/deny behavior, and auditable security logic.
+1. **Read** `references/tmdl-syntax-reference.md` for syntax validation rules.
+2. **Read** `references/naming-conventions.md` for naming compliance.
+3. If (and ONLY if) RLS is implemented, **read** `references/security-rls-best-practices.md` and validate the model follows least-privilege, explicit allow/deny behavior, and auditable security logic.
 4. **Load** all generated TMDL files from `<ProjectName>/PBIP/<ProjectName>.SemanticModel/definition/`.
 5. **Load** the CSV mock data files from `<ProjectName>/data/`.
 6. **Verify** any uncertain TMDL syntax using `microsoft_docs_search` or `microsoft_docs_fetch` MCP tool.
@@ -139,7 +139,7 @@ For EACH table's partition:
 
 **Purpose**: Validate ALL generated TMDL and DAX code against Tabular Editor Best Practice Analyzer rules. This is the final quality gate before user opens PBIP in Power BI Desktop.
 
-**Reference**: `.github/skills/code-review/references/bpa-rules-reference.md` contains all 27+ BPA rules with examples.
+**Reference**: `references/bpa-rules-reference.md` contains all 27+ BPA rules with examples.
 
 #### 11.1 DAX Expression Rules (Error Severity)
 
@@ -318,7 +318,7 @@ Apply all fixes? (yes/no/selective)
 #### 11.10 BPA Validation Checklist
 
 **Prerequisites**:
-- [ ] Read `.github/skills/code-review/references/bpa-rules-reference.md` (all 27+ rules)
+- [ ] Read `references/bpa-rules-reference.md` (all 27+ rules)
 - [ ] Load all TMDL files (database, model, tables, relationships, measures)
 - [ ] Load all CSV mock data files
 

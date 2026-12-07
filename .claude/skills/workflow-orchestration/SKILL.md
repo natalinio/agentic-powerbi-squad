@@ -25,8 +25,8 @@ This includes user-provided external artifacts passed through chat, such as scre
 
 ## References
 
-- `.claude/skills/workflow-orchestration/references/workflow-core.md` — governance rules (context flushing, checkpointing, stop gate)
-- `.claude/skills/workflow-orchestration/references/workflow-state-management.md` — `workflow_state.json` schema, lifecycle rules, decision point tracking
+- `references/workflow-core.md` — governance rules (context flushing, checkpointing, stop gate)
+- `references/workflow-state-management.md` — `workflow_state.json` schema, lifecycle rules, decision point tracking
 
 ## State Ownership Model
 
@@ -178,7 +178,7 @@ Retention policy:
 Maintenance helper:
 
 - `.claude/skills/workflow-orchestration/scripts/compact_agent_session_state.py` — trims `recentTasks`, removes closed `openItems`, and refreshes the summary block for `agent_session_state.json`.
-- `.claude/skills/workflow-orchestration/references/agent_session_state.template.json` — initial template to create the file when standalone continuity state is needed for the first time.
+- `references/agent_session_state.template.json` — initial template to create the file when standalone continuity state is needed for the first time.
 
 Design choice:
 

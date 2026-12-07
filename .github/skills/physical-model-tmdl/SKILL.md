@@ -13,13 +13,13 @@ user-invocable: true
 
 ## Prerequisites — MANDATORY
 Before writing ANY TMDL code:
-1. **Read** `.github/skills/physical-model-tmdl/references/tmdl-syntax-reference.md` — validated syntax templates and indentation rules.
-2. **Read** `.github/references/naming-conventions.md` — naming rules for all objects.
-3. **Read** `.github/references/pbip-folder-structure.md` — defines output folder structure.
-4. **Consult** `.github/skills/physical-model-tmdl/references/column-properties.md` — column property values, summarizeBy rules, formatString patterns.
-5. **Consult** `.github/skills/physical-model-tmdl/references/object-properties.md` — full property reference for all TMDL object types.
-6. **Consult** `.github/skills/physical-model-tmdl/references/tmdl-examples.md` — curated real-world TMDL patterns.
-7. If (and ONLY if) the specification includes Row-Level Security requirements, **read** `.github/references/security-rls-best-practices.md`.
+1. **Read** `references/tmdl-syntax-reference.md` — validated syntax templates and indentation rules.
+2. **Read** `references/naming-conventions.md` — naming rules for all objects.
+3. **Read** `references/pbip-folder-structure.md` — defines output folder structure.
+4. **Consult** `references/column-properties.md` — column property values, summarizeBy rules, formatString patterns.
+5. **Consult** `references/object-properties.md` — full property reference for all TMDL object types.
+6. **Consult** `references/tmdl-examples.md` — curated real-world TMDL patterns.
+7. If (and ONLY if) the specification includes Row-Level Security requirements, **read** `references/security-rls-best-practices.md`.
 8. **Verify** any uncertain syntax using `microsoft_docs_search` MCP tool with query: `"TMDL <object_type> definition syntax"`.
 
 ## Input / Output
@@ -787,7 +787,7 @@ LLMs naturally struggle with random generation, often defaulting to cyclic or re
 
 ## BPA Compliance Guidelines (Preventive)
 
-**CRITICAL**: Before writing ANY TMDL code, review the following Best Practice Analyzer rules from `.github/skills/code-review/references/bpa-rules-reference.md`. These guidelines ensure production-quality semantic models.
+**CRITICAL**: Before writing ANY TMDL code, review the following Best Practice Analyzer rules from `references/bpa-rules-reference.md`. These guidelines ensure production-quality semantic models.
 
 ### Metadata Rules (Error Severity)
 
@@ -872,7 +872,7 @@ column 'Profit Margin'
 
 ### Naming Convention Rules
 
-6. **TABLE_NAME_MUST_START_WITH_PREFIX** (Warning): Tables MUST use prefixes `Fact_`, `Dim_`, `Bridge_`. See `.github/references/naming-conventions.md`.
+6. **TABLE_NAME_MUST_START_WITH_PREFIX** (Warning): Tables MUST use prefixes `Fact_`, `Dim_`, `Bridge_`. See `references/naming-conventions.md`.
 
 7. **AVOID_RESERVED_KEYWORDS** (Error): Object names MUST NOT use DAX/SQL reserved keywords (`Date`, `Table`, `Value`, `Column`, `Year`, `Month`, etc.). Use prefixes/suffixes to avoid collisions.
 

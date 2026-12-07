@@ -34,13 +34,13 @@ Validate DAX measure correctness, relationship behavior, fiscal-calendar behavio
 7. ✅ **Analysis Services connection preflight completed** — the local Desktop workspace port is either auto-detected from `AnalysisServicesWorkspaces/**/msmdsrv.port.txt` or explicitly supplied, and a smoke-test query succeeds before the full run
 8. 📋 **Test plan documented** — Specification available for expected results comparison
 
-If RLS is implemented, also reference `.claude/references/security-rls-best-practices.md`. For RLS test scenarios (View-as checks, deny-by-default, bidirectional propagation), see `.claude/skills/functional-testing/references/functional-testing-methodology.md`.
+If RLS is implemented, also reference `references/security-rls-best-practices.md`. For RLS test scenarios (View-as checks, deny-by-default, bidirectional propagation), see `references/functional-testing-methodology.md`.
 
 ---
 
 ## Testing Mode
 
-**Mode A (Manual)**: User executes tests in Power BI Desktop. Follow Phase 1–6 test suites in `.claude/skills/functional-testing/references/functional-testing-methodology.md`.
+**Mode A (Manual)**: User executes tests in Power BI Desktop. Follow Phase 1–6 test suites in `references/functional-testing-methodology.md`.
 
 **Mode B (Agent-Assisted — Recommended)**: Agent builds model registry → generates `tests_definition.json` → executes shared runner → produces `tests_execution.md`. Follow Steps B.0–B.5 below.
 
@@ -63,7 +63,7 @@ Before generating ANY test definition or DAX query, read ALL TMDL files from dis
 - ⛔ NEVER assume column names — ALWAYS read from TMDL
 - ⛔ `Table[ColumnName]` in DAX must exactly match the TMDL `column` declaration (PascalCase, NO spaces)
 - ⛔ `[Measure Name]` in DAX must exactly match the TMDL `measure` declaration (natural language with spaces)
-- ✅ Cross-reference `.claude/references/naming-conventions.md` for PascalCase vs natural language rules
+- ✅ Cross-reference `references/naming-conventions.md` for PascalCase vs natural language rules
 
 **Root cause context**: Previous runs generated `Dim_Area[Area Name]` (assumed spaces) instead of `Dim_Area[AreaName]` (actual TMDL name), causing 100% failure on dimensional tests.
 
@@ -118,7 +118,7 @@ The shared runner supports legacy definitions, but legacy execution-only tests M
 | TS04 Edge Cases | MEDIUM | Zero denominator → BLANK, no-data filters → BLANK, visual-row-context checks for `ISINSCOPE` or similar logic |
 | TS05 Field Parameters | CRITICAL when used | Dimension switch coverage, measure switch coverage, default selections, compatible filter propagation |
 
-For detailed test case examples per suite, see `.claude/skills/functional-testing/references/functional-testing-methodology.md`.
+For detailed test case examples per suite, see `references/functional-testing-methodology.md`.
 
 **Schema**:
 
@@ -186,7 +186,7 @@ Invoke the universal test runner:
 python .claude/skills/functional-testing/scripts/run_tests.py <ProjectName> --port <port> --verbose
 ```
 
-For Python/pyodbc implementation details, cross-validation logic, and CSV comparison method, see `.claude/skills/functional-testing/references/functional-testing-methodology.md`.
+For Python/pyodbc implementation details, cross-validation logic, and CSV comparison method, see `references/functional-testing-methodology.md`.
 
 ---
 
@@ -197,7 +197,7 @@ Save to `<ProjectName>/tests/tests_execution.md`.
 Include per test: test ID, name, status (✅⚠️❌), expected vs actual values, query execution time, fix recommendations for failures.
 If the test uses row-context simulation, explicitly state that in the report so reviewers do not misread the assertion as a plain slicer-filter check.
 
-For the full report template and performance summary format, see `.claude/skills/functional-testing/references/functional-testing-methodology.md`.
+For the full report template and performance summary format, see `references/functional-testing-methodology.md`.
 
 ---
 
@@ -232,9 +232,9 @@ Save all test artifacts to disk.
 
 ## References
 
-- **Functional Testing Methodology**: `.claude/skills/functional-testing/references/functional-testing-methodology.md` — Mode A manual test suites (Phase 1–6), full report template, Python implementation notes, anti-patterns
-- **DAX Patterns**: `.claude/skills/dax-development/references/dax-patterns.md`
-- **DAX Optimization**: `.claude/skills/dax-development/references/dax-optimization-framework.md`
-- **Naming Conventions**: `.claude/references/naming-conventions.md`
-- **BPA Rules**: `.claude/skills/code-review/references/bpa-rules-reference.md`
+- **Functional Testing Methodology**: `references/functional-testing-methodology.md` — Mode A manual test suites (Phase 1–6), full report template, Python implementation notes, anti-patterns
+- **DAX Patterns**: `references/dax-patterns.md`
+- **DAX Optimization**: `references/dax-optimization-framework.md`
+- **Naming Conventions**: `references/naming-conventions.md`
+- **BPA Rules**: `references/bpa-rules-reference.md`
 - **Test Runner**: `.claude/skills/functional-testing/scripts/run_tests.py` — Universal automated test execution engine

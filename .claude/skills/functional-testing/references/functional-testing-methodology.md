@@ -207,7 +207,7 @@ Use this pattern when the expected behavior is "the row disappears because the m
 | Matrix with 3-level hierarchy | < 3 sec |
 | Full page refresh | < 5 sec |
 
-If any query exceeds 5 seconds, investigate using `.claude/references/dax-optimization-framework.md`.
+If any query exceeds 5 seconds, investigate using `references/dax-optimization-framework.md`.
 
 ---
 
@@ -339,7 +339,7 @@ Legacy definitions can be interpreted heuristically, but that should be treated 
 
 ### ⚠️ T02.02 — Sales Amount FYTD (FY Start = Jul)
 - **Status**: ⚠️ WARNING — Result correct, query time 5.2 sec exceeds 5 sec target
-- **Recommendation**: Replace `FILTER(ALL(Dim_Date[Date]))` with `CALCULATETABLE` or pre-computed fiscal flag column. See `.claude/references/dax-optimization-framework.md`.
+- **Recommendation**: Replace `FILTER(ALL(Dim_Date[Date]))` with `CALCULATETABLE` or pre-computed fiscal flag column. See `references/dax-optimization-framework.md`.
 
 ---
 

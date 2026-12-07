@@ -103,7 +103,7 @@ Hidden overhead sources:
 ## Theme Validation
 
 When the report uses a custom theme, validate it against the theme validation checklist:
-- **Load** `.claude/skills/theme-customization/references/theme-validation-checklist.md`
+- **Load** `references/theme-validation-checklist.md`
 - Apply structural, color, typography, wildcard, and visual-type override checks
 - Report findings with PASS/WARNING/FAIL per checklist item
 

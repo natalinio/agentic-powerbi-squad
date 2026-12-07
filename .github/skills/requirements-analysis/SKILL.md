@@ -54,7 +54,7 @@ When analyzing the functional specifications document, perform the following ext
   - Which user roles exist
   - Which dimension tables each role filters
   - The DAX filter expression logic
-- If (and ONLY if) RLS is in scope, reference `.github/references/security-rls-best-practices.md` to ensure:
+- If (and ONLY if) RLS is in scope, reference `references/security-rls-best-practices.md` to ensure:
   - Least privilege and explicit allow/deny behavior is specified
   - The identity mechanism is clear (e.g., `USERNAME()`, `USERPRINCIPALNAME()`, `CUSTOMDATA()`)
   - RLS is designed to filter Dimensions (with propagation to Facts) rather than filtering Facts directly

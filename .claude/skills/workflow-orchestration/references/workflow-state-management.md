@@ -283,7 +283,7 @@ Non-purpose:
 
 If a standalone specialist task meets the write threshold and `<ProjectName>/agent_session_state.json` does not exist yet:
 
-1. create it from `.claude/skills/workflow-orchestration/references/agent_session_state.template.json`;
+1. create it from `references/agent_session_state.template.json`;
 2. replace template placeholders with the real project and session values;
 3. write only the minimal state required for the current task;
 4. avoid inventing historical entries.
